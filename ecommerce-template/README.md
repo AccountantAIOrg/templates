@@ -67,11 +67,13 @@ Treat `@krutai/auth` as the single entry point for sign-in, sign-out, sessions, 
 
 Most auth-related app operations are exposed through tRPC procedures. Third-party protocol entry points, such as Google OAuth redirects and callbacks, live in App Router API routes.
 
-Google OAuth requires `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. Set `NEXT_PUBLIC_APP_URL` or `APP_URL` in deployed environments when the request origin is not the public app origin, then register this exact redirect URI in Google Cloud:
+Google OAuth works without app-owned Google credentials by using the Krut-managed Google callback flow. `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are optional, but if you provide one you must provide both. Set them only when this app owns the Google OAuth client, then register this exact redirect URI in Google Cloud:
 
 ```text
 ${APP_URL}/api/auth/google/callback
 ```
+
+Set `NEXT_PUBLIC_APP_URL` or `APP_URL` in deployed environments when the request origin is not the public app origin.
 
 Relevant files:
 

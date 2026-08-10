@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 
-import { getGoogleAuthClient } from "@/lib/krutai-server";
+import {
+  getGoogleAuthClient,
+  hasGoogleAppCredentials,
+} from "@/lib/krutai-server";
 import {
   createDeletedGoogleOAuthCookie,
   createSessionCookie,
@@ -29,21 +32,52 @@ function redirectToSignIn(request: Request) {
   return response;
 }
 
+function getReturnedSessionToken(url: URL) {
+  return (
+    url.searchParams.get("token") ??
+    url.searchParams.get("sessionToken") ??
+    url.searchParams.get("session_token")
+  );
+}
+
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const code = url.searchParams.get("code");
   const state = url.searchParams.get("state");
   const oauthError = url.searchParams.get("error");
+  const returnedSessionToken = getReturnedSessionToken(url);
   const cookieHeader = request.headers.get("cookie");
   const expectedState = getCookie(cookieHeader, GOOGLE_OAUTH_STATE_COOKIE);
   const codeVerifier = getCookie(cookieHeader, GOOGLE_OAUTH_VERIFIER_COOKIE);
+  const usesAppOwnedGoogle = hasGoogleAppCredentials();
 
-  if (oauthError || !code || !state || !expectedState || !codeVerifier) {
+  if (oauthError) {
     return redirectToSignIn(request);
   }
 
   try {
     const auth = await getGoogleAuthClient(getGoogleOAuthRedirectUri(request));
+
+    if (returnedSessionToken) {
+      const session = await auth.getSession(returnedSessionToken);
+      const response = NextResponse.redirect(getAuthRedirectUrl(request, "/"));
+
+      response.headers.append(
+        "Set-Cookie",
+        createSessionCookie(
+          returnedSessionToken,
+          session.session.expiresAt
+        )
+      );
+      clearGoogleOAuthCookies(response);
+
+      return response;
+    }
+
+    if (!usesAppOwnedGoogle || !code || !state || !expectedState || !codeVerifier) {
+      return redirectToSignIn(request);
+    }
+
     const result = await auth.completeGoogleOAuth({
       code,
       state,

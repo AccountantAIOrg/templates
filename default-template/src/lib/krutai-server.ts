@@ -18,11 +18,37 @@ function requireEnv(name: string) {
   return value;
 }
 
+function optionalEnv(name: string) {
+  const value = process.env[name]?.trim();
+  return value || undefined;
+}
+
 function getServerConfig(): ServerConfig {
   return {
     apiKey: requireEnv("KRUTAI_API_KEY"),
     serverUrl: requireEnv("KRUTAI_SERVER_URL"),
   };
+}
+
+export function getGoogleAppCredentials() {
+  const clientId = optionalEnv("GOOGLE_CLIENT_ID");
+  const clientSecret = optionalEnv("GOOGLE_CLIENT_SECRET");
+
+  if ((clientId && !clientSecret) || (!clientId && clientSecret)) {
+    throw new Error(
+      "GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET must be provided together"
+    );
+  }
+
+  if (!clientId || !clientSecret) {
+    return undefined;
+  }
+
+  return { clientId, clientSecret };
+}
+
+export function hasGoogleAppCredentials() {
+  return Boolean(getGoogleAppCredentials());
 }
 
 let authClientPromise: Promise<KrutAuth> | null = null;
@@ -64,13 +90,13 @@ export async function getGoogleAuthClient(redirectUri: string) {
     authPromise = (async () => {
       const config = getServerConfig();
       const databaseUrl = await getDbUrl();
+      const googleCredentials = getGoogleAppCredentials();
       const auth = new KrutAuth({
         apiKey: config.apiKey,
         serverUrl: config.serverUrl,
         databaseUrl,
         google: {
-          clientId: requireEnv("GOOGLE_CLIENT_ID"),
-          clientSecret: requireEnv("GOOGLE_CLIENT_SECRET"),
+          ...googleCredentials,
           redirectUri: normalizedRedirectUri,
         },
       });
