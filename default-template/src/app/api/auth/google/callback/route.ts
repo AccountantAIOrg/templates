@@ -40,13 +40,23 @@ function getReturnedSessionToken(url: URL) {
   );
 }
 
+function getBetterAuthSessionToken(cookieHeader: string | null) {
+  const signedToken =
+    getCookie(cookieHeader, "better-auth.session_token") ??
+    getCookie(cookieHeader, "__Secure-better-auth.session_token") ??
+    getCookie(cookieHeader, "__Host-better-auth.session_token");
+
+  return signedToken?.split(".")[0];
+}
+
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const code = url.searchParams.get("code");
   const state = url.searchParams.get("state");
   const oauthError = url.searchParams.get("error");
-  const returnedSessionToken = getReturnedSessionToken(url);
   const cookieHeader = request.headers.get("cookie");
+  const returnedSessionToken =
+    getReturnedSessionToken(url) ?? getBetterAuthSessionToken(cookieHeader);
   const expectedState = getCookie(cookieHeader, GOOGLE_OAUTH_STATE_COOKIE);
   const codeVerifier = getCookie(cookieHeader, GOOGLE_OAUTH_VERIFIER_COOKIE);
   const usesAppOwnedGoogle = hasGoogleAppCredentials();
