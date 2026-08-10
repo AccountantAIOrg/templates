@@ -11,6 +11,11 @@ import { getGoogleOAuthRedirectUri } from "../utils";
 export async function GET(request: Request) {
   const auth = await getGoogleAuthClient(getGoogleOAuthRedirectUri(request));
   const oauth = auth.startGoogleOAuth();
+
+  if (!oauth.state || !oauth.codeVerifier) {
+    throw new Error("Google OAuth state or code verifier was not generated");
+  }
+
   const response = NextResponse.redirect(oauth.authorizationUrl);
 
   response.headers.append(
