@@ -13,7 +13,7 @@
         "@krutai/db-service": "^1.0.4",
         "@krutai/email-services": "^1.0.8",
         "@krutai/excel-comparison": "^0.1.1",
-        "@krutai/mcp-client": "^0.1.1",
+        "@krutai/mcp-client": "^0.1.2",
         "@krutai/rbac": "^0.1.9",
         "@krutai/uploadfile-services": "^1.0.1",
         "@krutai/worker": "^1.0.1",
@@ -278,7 +278,7 @@
 
     "@krutai/excel-comparison": ["@krutai/excel-comparison@0.1.1", "", { "dependencies": { "exceljs": "^4.4.0", "krutai": "0.1.10", "xlsx": "0.18.5" } }, "sha512-Lw9eak4kF+4VV1Xl3due3sfhfaecov8OakCu9vKhPuLN+fS+gHeOP/+iTxbB5bzy1i8shDNYHSo/0m6RC7vTJw=="],
 
-    "@krutai/mcp-client": ["@krutai/mcp-client@0.1.1", "", { "dependencies": { "krutai": "^0.1.10" } }, "sha512-vtd6edZNBqEhruQkQTODrwpQbSxdK34lcem9aAdbysvlh5GClm2PCEMLV5HaRdluSGr5YBj8OW0ismNJk0/TQw=="],
+    "@krutai/mcp-client": ["@krutai/mcp-client@0.1.2", "", { "dependencies": { "krutai": "^0.1.10" } }, "sha512-NSr/1fAiVCHBQXkGQMbaf9HY2dCOkayUcNLF2xzd4nuvAu0guC3vZdknKroy3sqNQhSgpGCSS5IwQfQz48ei4A=="],
 
     "@krutai/rbac": ["@krutai/rbac@0.1.9", "", { "peerDependencies": { "@krutai/auth": ">=0.2.5", "krutai": "0.1.10" }, "optionalPeers": ["@krutai/auth"] }, "sha512-d5saQwOkribZPQxs+Fq1B2d92wUHEA6vNEZOUBKyS1mbNiwEyXzCGtBrgJ/LC7ghW1T3Mst2IIvvFaBQDEiIpA=="],
 

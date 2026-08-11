@@ -19,7 +19,7 @@
     "@krutai/db-service": "^1.0.4",
     "@krutai/email-services": "^1.0.8",
     "@krutai/excel-comparison": "^0.1.1",
-    "@krutai/mcp-client": "^0.1.1",
+    "@krutai/mcp-client": "^0.1.2",
     "@krutai/rbac": "^0.1.9",
     "@krutai/uploadfile-services": "^1.0.1",
     "@krutai/worker": "^1.0.1",
