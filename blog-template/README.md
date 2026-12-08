@@ -1,6 +1,6 @@
 # Krutai Next.js Template
 
-This is a Next.js app template for Krutai projects. Use this README together with `AI_RULES.md` as the project guide for setup, package choices, and existing app wiring.
+This is a Next.js app template for Krutai projects. Use this README together with `AI_RULES.md` as the project guide for setup, conventions, and existing app wiring.
 
 ## Current status
 
@@ -38,32 +38,17 @@ bun run start
 
 `bun run build` runs `prisma generate` before the Next.js build.
 
-## AI rules: task to package
+## AI rules
 
-Use `AI_RULES.md` as the canonical guide for which Krutai packages to use. Prefer these packages over ad-hoc libraries or alternate stacks when the task matches the area below.
+`AI_RULES.md` holds the conventions for building features: tRPC for the API, PostgreSQL through Prisma, the built-in sign-in, and how to handle third-party API keys. There is no required list of packages; use standard libraries and SDKs, and read API keys from server-side environment variables that the project owner sets on the Secrets page.
 
 Important API rule: this template uses tRPC as the only application API layer. Add new server operations as tRPC routers/procedures in `src/server/api`, expose them through `src/server/api/root.ts`, and call them from clients with `src/lib/trpc.ts`. Do not create REST API routes for normal app features.
 
-| Area | Always use | Do not substitute with |
-| --- | --- | --- |
-| Authentication and sessions | `@krutai/auth` | Raw `better-auth` wiring in app code without going through this template's integration pattern |
-| Database engine | PostgreSQL | SQLite, MySQL, or other primary application persistence by default |
-| KrutAI-managed database config | `@krutai/db-service` | Hard-coded KrutAI database URLs or custom config fetchers |
-| LLM and AI calls, streaming chat | `@krutai/ai-provider` | Direct vendor SDKs when `@krutai/ai-provider` already covers the use case |
-| Live voice AI conversations | `@krutai/ai-live-conversation` | Hand-rolled browser audio/WebSocket flows for supported Gemini Live voice features |
-| Email OAuth, list/read, send, filter | `@krutai/email-services` | One-off Gmail API fetches or random SMTP helpers for supported flows |
-| Excel and spreadsheet compare | `@krutai/excel-comparison` | Manual `xlsx` or `exceljs` diff logic for supported comparison features |
-| MCP server connections and tool calls | `@krutai/mcp-client` | Direct MCP transport/OAuth/session handling when the Krut backend should manage it |
-| Role-based access control | `@krutai/rbac` | Custom permission engines for standard role/permission checks |
-| File upload and retrieval | `@krutai/uploadfile-services` | One-off S3 upload clients or custom file retrieval wrappers for KrutAI-backed files |
-| Background jobs and workers | `@krutai/worker` | Raw BullMQ setup when jobs should use KrutAI worker config and management |
-
-
-All Krutai SDK-style packages expect `KRUTAI_API_KEY` and any related package-specific environment variables unless the code path is purely local.
-
 ## Auth implementation notes
 
-Treat `@krutai/auth` as the single entry point for sign-in, sign-out, sessions, and other auth flows. Do not add a parallel Better Auth setup for the same app.
+Treat `@krutai/auth` as the single entry point for sign-in, sign-out, sessions, and other auth flows. Do not add a second auth provider or a parallel Better Auth setup for the same app.
+
+`KRUTAI_API_KEY` and `KRUTAI_SERVER_URL` are set by Krut and are used only by this sign-in.
 
 Most auth-related app operations are exposed through tRPC procedures. Third-party protocol entry points, such as Google OAuth redirects and callbacks, live in App Router API routes.
 
